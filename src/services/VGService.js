@@ -20,6 +20,7 @@ class VGService {
     
     getGame = async (id) => {
         const response = await this.getData(`${this.apiUrl}/games/${id}?key=${this.apiKey}`);
+        
         return this._transformGameData(response);
     }
     

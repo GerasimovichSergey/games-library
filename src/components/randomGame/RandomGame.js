@@ -3,19 +3,18 @@ import './randomGame.scss';
 import mjolnir from '../../resources/img/mjolnir.png';
 import VGService from '../../services/VGService';
 import Spinner from '../spinner/Spinner';
+import ErrorMessage from '../errorMessage/ErrorMessage';
 
 
 class RandomGame extends React.Component {
-    constructor(props) {
-        super(props);
-        
-        this.updateGame();
-    }
-    
     state = {
         game: {},
         loading: true,
         error: false,
+    }
+    
+    componentDidMount() {
+        this.updateGame();
     }
     
     vgService = new VGService();
@@ -42,17 +41,23 @@ class RandomGame extends React.Component {
             
             this.onGameLoaded(response);
         } catch (error) {
-            this.onError();
             console.log(error);
+            this.onError();
         }
     }
     
     render() {
-        const { game, loading } = this.state;
+        const { game, loading, error } = this.state;
+        
+        const errorMessage = error ? <ErrorMessage /> : null;
+        const spinner = loading ? <Spinner /> : null;
+        const content = !(errorMessage || spinner) ? <View game={game} /> : null;
         
         return (
             <div className="randomgame">
-                {loading ? <Spinner /> : <View game={game} />}
+                {errorMessage}
+                {spinner}
+                {content}
                 <div className="randomgame__static">
                     <p className="randomgame__title">
                         Random game for today!<br />
