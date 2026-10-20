@@ -20,6 +20,7 @@ class RandomGame extends React.Component {
     vgService = new VGService();
     
     onGameLoaded = (game) => {
+        console.log(game);
         this.setState({
             game: game,
             loading: false,
@@ -34,6 +35,11 @@ class RandomGame extends React.Component {
     }
     
     updateGame = async () => {
+        this.setState({
+            loading: true,
+            error: false,
+        });
+        
         const id = Math.floor(Math.random() * 901232) + 1;
         
         try {
@@ -67,7 +73,7 @@ class RandomGame extends React.Component {
                         Or choose another one
                     </p>
                     <button className="button button__main">
-                        <div className="inner">try it</div>
+                        <div className="inner" onClick={this.updateGame}>try it</div>
                     </button>
                     <img src={mjolnir} alt="mjolnir" className="randomgame__decoration" />
                 </div>
@@ -81,7 +87,7 @@ const View = (props) => {
     
     return (
         <div className="randomgame__block">
-            <img src={game.thumbnail} alt="Random game" className="randomgame__img" />
+            <img src={game.thumbnail} alt="Random game" className="randomgame__img"  />
             <div className="randomgame__info">
                 <p className="randomgame__name">{game.name}</p>
                 <p className="randomgame__descr">{game.description}</p>
