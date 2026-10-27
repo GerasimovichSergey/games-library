@@ -51,18 +51,19 @@ class RandomGame extends React.Component {
         }
     }
     
-    render() {
+    renderContent = () => {
         const { game, loading, error } = this.state;
         
-        const errorMessage = error ? <ErrorMessage /> : null;
-        const spinner = loading ? <Spinner /> : null;
-        const content = !(errorMessage || spinner) ? <View game={game} /> : null;
+        if (loading) return <Spinner />;
+        if (error) return <ErrorMessage />;
         
+        return <View game={game} />
+    }
+    
+    render() {
         return (
             <div className="randomgame">
-                {errorMessage}
-                {spinner}
-                {content}
+                {this.renderContent()}
                 <div className="randomgame__static">
                     <p className="randomgame__title">
                         Random game for today!<br />
@@ -89,7 +90,7 @@ const View = (props) => {
             <img src={game.thumbnail} alt="Random game" className="randomgame__img" />
             <div className="randomgame__info">
                 <p className="randomgame__name">{game.name}</p>
-                <p className="randomgame__descr">{game.description}</p>
+                <p className="randomgame__descr">{game.description ? `${game.description.slice(0, 210).trimEnd()}...` : 'There is no description for this game'}</p>
                 <div className="randomgame__btns">
                     <a href={game.homepage} className="button button__main">
                         <div className="inner">homepage</div>

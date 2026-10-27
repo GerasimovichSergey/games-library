@@ -28,10 +28,11 @@ class VGService {
         return {
             id: game.id,
             name: game.name,
-            description: game.description_raw ? `${game.description_raw.slice(0, 210).trimEnd()}...` : 'There is no description for this game',
+            description: game.description_raw,
             thumbnail: game.background_image,
             homepage: game.website,
             wiki: game.website,
+            platforms: game.platforms,
         };
     }
 }
