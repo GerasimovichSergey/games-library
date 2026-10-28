@@ -3,7 +3,7 @@ import Spinner from '../spinner/Spinner';
 import ErrorMessage from '../errorMessage/ErrorMessage';
 import Skeleton from '../skeleton/Skeleton';
 import VGService from '../../services/VGService';
-import './charInfo.scss';
+import './gameInfo.scss';
 
 
 class GameInfo extends React.Component {

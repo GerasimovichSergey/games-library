@@ -2,9 +2,9 @@ import React from 'react';
 import AppHeader from '../appHeader/AppHeader';
 import RandomGame from '../randomGame/RandomGame';
 import GameList from '../gameList/GameList';
-import GameInfo from '../charInfo/GameInfo';
-
+import GameInfo from '../gameInfo/GameInfo';
 import decoration from '../../resources/img/vision.png';
+import ErrorBoundary from '../errorBoundary/ErrorBoundary';
 
 
 class App extends React.Component {
@@ -23,10 +23,16 @@ class App extends React.Component {
             <div className="app">
                 <AppHeader />
                 <main>
-                    <RandomGame />
+                    <ErrorBoundary>
+                        <RandomGame />
+                    </ErrorBoundary>
                     <div className="game__content">
-                        <GameList onGameSelected={this.onGameSelected} />
-                        <GameInfo gameId={this.state.selectedGame} />
+                        <ErrorBoundary>
+                            <GameList onGameSelected={this.onGameSelected} />
+                        </ErrorBoundary>
+                        <ErrorBoundary>
+                            <GameInfo gameId={this.state.selectedGame} />
+                        </ErrorBoundary>
                     </div>
                     <img className="bg-decoration" src={decoration} alt="vision" />
                 </main>
