@@ -1,11 +1,12 @@
 import React from 'react';
-import './gameList.scss';
+import './gamesList.scss';
 import VGService from '../../services/VGService';
 import ErrorMessage from '../errorMessage/ErrorMessage';
 import Spinner from '../spinner/Spinner';
+import PropTypes from 'prop-types';
 
 
-class GameList extends React.Component {
+class GamesList extends React.Component {
     state = {
         games: [],
         loading: true,
@@ -90,5 +91,9 @@ class GameList extends React.Component {
     }
 }
 
+GamesList.propTypes = {
+    onGameSelected: PropTypes.func.isRequired,
+}
 
-export default GameList;
+
+export default GamesList;

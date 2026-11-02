@@ -1,7 +1,7 @@
 import React from 'react';
 import AppHeader from '../appHeader/AppHeader';
 import RandomGame from '../randomGame/RandomGame';
-import GameList from '../gameList/GameList';
+import GamesList from '../gamesList/GamesList';
 import GameInfo from '../gameInfo/GameInfo';
 import decoration from '../../resources/img/vision.png';
 import ErrorBoundary from '../errorBoundary/ErrorBoundary';
@@ -28,7 +28,7 @@ class App extends React.Component {
                     </ErrorBoundary>
                     <div className="game__content">
                         <ErrorBoundary>
-                            <GameList onGameSelected={this.onGameSelected} />
+                            <GamesList onGameSelected={this.onGameSelected} />
                         </ErrorBoundary>
                         <ErrorBoundary>
                             <GameInfo gameId={this.state.selectedGame} />

@@ -3,6 +3,7 @@ import Spinner from '../spinner/Spinner';
 import ErrorMessage from '../errorMessage/ErrorMessage';
 import Skeleton from '../skeleton/Skeleton';
 import VGService from '../../services/VGService';
+import PropTypes from 'prop-types';
 import './gameInfo.scss';
 
 
@@ -118,6 +119,10 @@ const View = ({ game }) => {
         </>
     );
 };
+
+GameInfo.propTypes = {
+    gameId: PropTypes.number
+}
 
 
 export default GameInfo;
