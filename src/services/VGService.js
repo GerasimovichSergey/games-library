@@ -1,6 +1,8 @@
 class VGService {
     apiUrl = process.env.REACT_APP_API_URL;
     apiKey = process.env.REACT_APP_API_KEY;
+    pageSize = 9;
+    defaultPage = 1;
     
     getData = async (url) => {
         let response = await fetch(url);
@@ -12,8 +14,8 @@ class VGService {
         return await response.json();
     }
     
-    getAllGames = async () => {
-        const response = await this.getData(`${this.apiUrl}/games?page_size=9&key=${this.apiKey}`);
+    getAllGames = async (page = this.defaultPage) => {
+        const response = await this.getData(`${this.apiUrl}/games?page_size=${this.pageSize}&page=${page}&key=${this.apiKey}`);
         
         return response.results.map((game) => this._transformGameData(game));
     }

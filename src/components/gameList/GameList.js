@@ -10,14 +10,23 @@ class GameList extends React.Component {
         games: [],
         loading: true,
         error: false,
+        newItemsLoading: true,
+        page: 0,
     }
     
     vgService = new VGService();
     
+    componentDidMount() {
+        this.getGames();
+    }
+    
     onGamesLoaded = (games) => {
-        this.setState({
-            games: games,
-            loading: false,
+        this.setState((prevState) => {
+            return ({
+                games: [...prevState.games, ...games],
+                loading: false,
+                newItemsLoading: false,
+            });
         });
     }
     
@@ -28,11 +37,14 @@ class GameList extends React.Component {
         });
     }
     
-    getGames = async () => {
+    getGames = async (page) => {
+        this.setState({ newItemsLoading: true });
+        
         try {
-            const response = await this.vgService.getAllGames();
+            const response = await this.vgService.getAllGames(page);
             
             this.onGamesLoaded(response);
+            this.setState((prevState) => ({ page: prevState.page + 1 }));
         } catch (error) {
             console.log(error);
             this.onGamesError();
@@ -63,15 +75,14 @@ class GameList extends React.Component {
         return this.renderGames(games);
     }
     
-    componentDidMount() {
-        this.getGames();
-    }
-    
     render() {
         return (
             <div className="game__list">
                 {this.renderContent(this.state)}
-                <button className="button button__main button__long">
+                <button className="button button__main button__long"
+                        onClick={() => this.getGames(this.state.page + 1)}
+                        disabled={this.state.newItemsLoading}
+                >
                     <div className="inner">load more</div>
                 </button>
             </div>
