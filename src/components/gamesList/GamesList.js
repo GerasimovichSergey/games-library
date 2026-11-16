@@ -53,9 +53,12 @@ class GamesList extends React.Component {
     }
     
     renderGames = (games) => {
+        console.log(this.props.gameId);
         const items = games.map((game) => {
             return (
-                <li className="game__item" key={game.id} onClick={() => this.props.onGameSelected(game.id)}>
+                <li className={game.id === this.props.gameId ? 'game__item game__item_selected' : 'game__item'}
+                    key={game.id}
+                    onClick={() => this.props.onGameSelected(game.id)}>
                     <img src={game.thumbnail} alt={game.name} />
                     <div className="game__name">{game.name}</div>
                 </li>

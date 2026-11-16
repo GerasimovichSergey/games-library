@@ -28,7 +28,7 @@ class App extends React.Component {
                     </ErrorBoundary>
                     <div className="game__content">
                         <ErrorBoundary>
-                            <GamesList onGameSelected={this.onGameSelected} />
+                            <GamesList onGameSelected={this.onGameSelected} gameId={this.state.selectedGame} />
                         </ErrorBoundary>
                         <ErrorBoundary>
                             <GameInfo gameId={this.state.selectedGame} />
