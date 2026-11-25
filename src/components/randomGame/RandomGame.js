@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import './randomGame.scss';
 import mjolnir from '../../resources/img/mjolnir.png';
 import VGService from '../../services/VGService';
@@ -6,80 +6,68 @@ import Spinner from '../spinner/Spinner';
 import ErrorMessage from '../errorMessage/ErrorMessage';
 
 
-class RandomGame extends React.Component {
-    state = {
-        game: {},
-        loading: true,
-        error: false,
+const RandomGame = () => {
+    const [game, setGame] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
+    
+    useEffect(() => {
+        updateGame();
+    }, []);
+    
+    const vgService = new VGService();
+    
+    const onGameLoaded = (game) => {
+        setGame(game);
+        setLoading(false);
     }
     
-    componentDidMount() {
-        this.updateGame();
+    const onError = () => {
+        setLoading(false);
+        setError(true);
     }
     
-    vgService = new VGService();
-    
-    onGameLoaded = (game) => {
-        this.setState({
-            game: game,
-            loading: false,
-        });
-    }
-    
-    onError = () => {
-        this.setState({
-            loading: false,
-            error: true,
-        });
-    }
-    
-    updateGame = async () => {
-        this.setState({
-            loading: true,
-            error: false,
-        });
+    const updateGame = async () => {
+        setLoading(true);
+        setError(false);
         
         const id = Math.floor(Math.random() * 901232) + 1;
         
         try {
-            const response = await this.vgService.getGame(id);
+            const response = await vgService.getGame(id);
             
-            this.onGameLoaded(response);
+            onGameLoaded(response);
         } catch (error) {
             console.log(error);
-            this.onError();
+            onError();
         }
     }
     
-    renderContent = () => {
-        const { game, loading, error } = this.state;
-        
+    const renderContent = () => {
         if (loading) return <Spinner />;
         if (error) return <ErrorMessage />;
         
         return <View game={game} />
     }
     
-    render() {
-        return (
-            <div className="randomgame">
-                {this.renderContent()}
-                <div className="randomgame__static">
-                    <p className="randomgame__title">
-                        Random game for today!<br />
-                        Do you want to get to know about better?
-                    </p>
-                    <p className="randomgame__title">
-                        Or choose another one
-                    </p>
-                    <button className="button button__main">
-                        <div className="inner" onClick={this.updateGame}>try it</div>
-                    </button>
-                    <img src={mjolnir} alt="mjolnir" className="randomgame__decoration" />
-                </div>
+    return (
+        <div className="randomgame">
+            {renderContent()}
+            <div className="randomgame__static">
+                <p className="randomgame__title">
+                    Random game for today!<br />
+                    Do you want to get to know about better?
+                </p>
+                <p className="randomgame__title">
+                    Or choose another one
+                </p>
+                <button className="button button__main">
+                    <div className="inner" onClick={updateGame}>try it</div>
+                </button>
+                <img src={mjolnir} alt="mjolnir" className="randomgame__decoration" />
             </div>
-        );
-    }
+        </div>
+    );
 }
 
 const View = (props) => {

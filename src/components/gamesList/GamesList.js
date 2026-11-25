@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import './gamesList.scss';
 import VGService from '../../services/VGService';
 import ErrorMessage from '../errorMessage/ErrorMessage';
@@ -6,59 +6,50 @@ import Spinner from '../spinner/Spinner';
 import PropTypes from 'prop-types';
 
 
-class GamesList extends React.Component {
-    state = {
-        games: [],
-        loading: true,
-        error: false,
-        newItemsLoading: true,
-        page: 0,
+const GamesList = (props) => {
+    const [games, setGames] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
+    const [newItemsLoading, setNewItemsLoading] = useState(true);
+    const [page, setPage] = useState(0);
+    
+    const vgService = new VGService();
+    
+    useEffect(() => {
+        getGames();
+    }, []);
+    
+    const onGamesLoaded = (games) => {
+        setGames((prevGames) => [...prevGames, ...games]);
+        setLoading(false);
+        setNewItemsLoading(false);
     }
     
-    vgService = new VGService();
-    
-    componentDidMount() {
-        this.getGames();
+    const onGamesError = () => {
+        setLoading(false);
+        setError(true);
     }
     
-    onGamesLoaded = (games) => {
-        this.setState((prevState) => {
-            return ({
-                games: [...prevState.games, ...games],
-                loading: false,
-                newItemsLoading: false,
-            });
-        });
-    }
-    
-    onGamesError = () => {
-        this.setState({
-            loading: false,
-            error: true,
-        });
-    }
-    
-    getGames = async (page) => {
-        this.setState({ newItemsLoading: true });
+    const getGames = async (page) => {
+        setNewItemsLoading(true);
         
         try {
-            const response = await this.vgService.getAllGames(page);
+            const response = await vgService.getAllGames(page);
             
-            this.onGamesLoaded(response);
-            this.setState((prevState) => ({ page: prevState.page + 1 }));
+            onGamesLoaded(response);
+            setPage((prevPage) => prevPage + 1);
         } catch (error) {
             console.log(error);
-            this.onGamesError();
+            onGamesError();
         }
     }
     
-    renderGames = (games) => {
-        console.log(this.props.gameId);
+    const renderGames = (games) => {
         const items = games.map((game) => {
             return (
-                <li className={game.id === this.props.gameId ? 'game__item game__item_selected' : 'game__item'}
+                <li className={game.id === props.gameId ? 'game__item game__item_selected' : 'game__item'}
                     key={game.id}
-                    onClick={() => this.props.onGameSelected(game.id)}>
+                    onClick={() => props.onGameSelected(game.id)}>
                     <img src={game.thumbnail} alt={game.name} />
                     <div className="game__name">{game.name}</div>
                 </li>
@@ -72,26 +63,24 @@ class GamesList extends React.Component {
         );
     }
     
-    renderContent = ({ games, loading, error }) => {
+    const renderContent = (games, loading, error) => {
         if (loading) return <Spinner />
         if (error) return <ErrorMessage />
         
-        return this.renderGames(games);
+        return renderGames(games);
     }
     
-    render() {
-        return (
-            <div className="game__list">
-                {this.renderContent(this.state)}
-                <button className="button button__main button__long"
-                        onClick={() => this.getGames(this.state.page + 1)}
-                        disabled={this.state.newItemsLoading}
-                >
-                    <div className="inner">load more</div>
-                </button>
-            </div>
-        );
-    }
+    return (
+        <div className="game__list">
+            {renderContent(games, loading, error)}
+            <button className="button button__main button__long"
+                    onClick={() => getGames(page + 1)}
+                    disabled={newItemsLoading}
+            >
+                <div className="inner">load more</div>
+            </button>
+        </div>
+    );
 }
 
 GamesList.propTypes = {

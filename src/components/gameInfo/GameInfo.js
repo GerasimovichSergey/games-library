@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import Spinner from '../spinner/Spinner';
 import ErrorMessage from '../errorMessage/ErrorMessage';
 import Skeleton from '../skeleton/Skeleton';
@@ -7,65 +7,47 @@ import PropTypes from 'prop-types';
 import './gameInfo.scss';
 
 
-class GameInfo extends React.Component {
-    state = {
-        game: null,
-        loading: false,
-        error: false,
-    }
+const GameInfo = (props) => {
+    const [game, setGame] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(false);
     
-    vgService = new VGService();
+    const vgService = new VGService();
     
-    componentDidMount() {
-        if (this.state.game) {
-            this.updateGame();
-        }
-    }
+    useEffect(() => {
+        updateGame();
+    }, [props.gameId]);
     
-    componentDidUpdate(prevProps) {
-        if (this.props.gameId !== prevProps.gameId) {
-            this.updateGame();
-        }
-    }
-    
-    updateGame = async () => {
-        const { gameId } = this.props;
+    const updateGame = async () => {
+        const { gameId } = props;
         
         if (!gameId) {
             return;
         }
         
-        this.setState({
-            loading: true,
-        })
+        setLoading(true);
         
         try {
-            const response = await this.vgService.getGame(gameId);
+            const response = await vgService.getGame(gameId);
             
-            this.onGameLoaded(response);
+            onGameLoaded(response);
         } catch (error) {
             console.log(error);
-            this.onError();
+            onError();
         }
     }
     
-    onGameLoaded = (game) => {
-        this.setState({
-            game: game,
-            loading: false,
-        });
+    const onGameLoaded = (game) => {
+        setGame(game);
+        setLoading(false);
     }
     
-    onError = () => {
-        this.setState({
-            loading: false,
-            error: true,
-        });
+    const onError = () => {
+        setLoading(false);
+        setError(true);
     }
     
-    renderGameInfo = () => {
-        const { game, loading, error } = this.state;
-        
+    const renderGameInfo = () => {
         if (error) return <ErrorMessage />;
         if (loading) return <Spinner />;
         if (!game) return <Skeleton />;
@@ -73,13 +55,11 @@ class GameInfo extends React.Component {
         return <View game={game} />;
     }
     
-    render() {
-        return (
-            <div className="char__info">
-                {this.renderGameInfo()}
-            </div>
-        )
-    }
+    return (
+        <div className="char__info">
+            {renderGameInfo()}
+        </div>
+    );
 }
 
 const View = ({ game }) => {
