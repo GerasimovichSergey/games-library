@@ -8,41 +8,35 @@ import PropTypes from 'prop-types';
 
 const GamesList = (props) => {
     const [games, setGames] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
-    const [newItemsLoading, setNewItemsLoading] = useState(true);
+    const [newItemsLoading, setNewItemsLoading] = useState(false);
+    const [initialLoading, setInitialLoading] = useState(true);
     const [page, setPage] = useState(0);
     
-    const vgService = new VGService();
+    const { error, getAllGames } = VGService();
     
     useEffect(() => {
-        getGames();
+        getGames(1, true);
     }, []);
     
     const onGamesLoaded = (games) => {
         setGames((prevGames) => [...prevGames, ...games]);
-        setLoading(false);
         setNewItemsLoading(false);
-    }
+        setInitialLoading(false);
+    };
     
-    const onGamesError = () => {
-        setLoading(false);
-        setError(true);
-    }
-    
-    const getGames = async (page) => {
-        setNewItemsLoading(true);
+    const getGames = async (page, initial) => {
+        initial ? setInitialLoading(true) : setNewItemsLoading(true);
         
         try {
-            const response = await vgService.getAllGames(page);
+            const response = await getAllGames(page);
             
             onGamesLoaded(response);
             setPage((prevPage) => prevPage + 1);
         } catch (error) {
             console.log(error);
-            onGamesError();
+            setInitialLoading(false);
         }
-    }
+    };
     
     const renderGames = (games) => {
         const items = games.map((game) => {
@@ -61,10 +55,10 @@ const GamesList = (props) => {
                 {items}
             </ul>
         );
-    }
+    };
     
     const renderContent = (games, loading, error) => {
-        if (loading) return <Spinner />
+        if (initialLoading) return <Spinner />
         if (error) return <ErrorMessage />
         
         return renderGames(games);
@@ -72,16 +66,16 @@ const GamesList = (props) => {
     
     return (
         <div className="game__list">
-            {renderContent(games, loading, error)}
+            {renderContent(games, error)}
             <button className="button button__main button__long"
                     onClick={() => getGames(page + 1)}
                     disabled={newItemsLoading}
             >
-                <div className="inner">load more</div>
+                <div className="inner">{newItemsLoading ? 'loading...' : 'load more'}</div>
             </button>
         </div>
     );
-}
+};
 
 GamesList.propTypes = {
     onGameSelected: PropTypes.func.isRequired,
