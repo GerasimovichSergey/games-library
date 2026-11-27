@@ -1,54 +1,43 @@
 import { useEffect, useState } from 'react';
-import './randomGame.scss';
 import mjolnir from '../../resources/img/mjolnir.png';
 import VGService from '../../services/VGService';
 import Spinner from '../spinner/Spinner';
 import ErrorMessage from '../errorMessage/ErrorMessage';
+import './randomGame.scss';
 
 
 const RandomGame = () => {
     const [game, setGame] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
+    const { loading, error, getGame, clearError } = VGService();
     
     useEffect(() => {
         updateGame();
     }, []);
     
-    const vgService = new VGService();
-    
     const onGameLoaded = (game) => {
         setGame(game);
-        setLoading(false);
-    }
-    
-    const onError = () => {
-        setLoading(false);
-        setError(true);
-    }
+    };
     
     const updateGame = async () => {
-        setLoading(true);
-        setError(false);
+        clearError();
         
         const id = Math.floor(Math.random() * 901232) + 1;
         
         try {
-            const response = await vgService.getGame(id);
+            const response = await getGame(id);
             
             onGameLoaded(response);
         } catch (error) {
             console.log(error);
-            onError();
         }
-    }
+    };
     
     const renderContent = () => {
         if (loading) return <Spinner />;
         if (error) return <ErrorMessage />;
         
         return <View game={game} />
-    }
+    };
     
     return (
         <div className="randomgame">
@@ -72,6 +61,8 @@ const RandomGame = () => {
 
 const View = (props) => {
     const { game } = props;
+    
+    if (!game) return null;
     
     return (
         <div className="randomgame__block">

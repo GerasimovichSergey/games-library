@@ -25,9 +25,9 @@ const App = () => {
                     <ErrorBoundary>
                         <GamesList onGameSelected={onGameSelected} gameId={selectedGame} />
                     </ErrorBoundary>
-                    <ErrorBoundary>
-                        <GameInfo gameId={selectedGame} />
-                    </ErrorBoundary>
+                    {/*<ErrorBoundary>*/}
+                    {/*    <GameInfo gameId={selectedGame} />*/}
+                    {/*</ErrorBoundary>*/}
                 </div>
                 <img className="bg-decoration" src={decoration} alt="vision" />
             </main>

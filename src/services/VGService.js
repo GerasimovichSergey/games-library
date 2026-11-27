@@ -1,32 +1,27 @@
-class VGService {
-    apiUrl = process.env.REACT_APP_API_URL;
-    apiKey = process.env.REACT_APP_API_KEY;
-    pageSize = 9;
-    defaultPage = 1;
+import { useHttp } from '../components/hooks/http.hook';
+
+
+const VGService = () => {
+    const { loading, request, error, clearError } = useHttp();
     
-    getData = async (url) => {
-        let response = await fetch(url);
-        
-        if (!response.ok) {
-            throw new Error(`Could not fetch ${url}, status: ${response.status}`);
-        }
-        
-        return await response.json();
-    }
+    const apiUrl = process.env.REACT_APP_API_URL;
+    const apiKey = process.env.REACT_APP_API_KEY;
+    const pageSize = 9;
+    const defaultPage = 1;
     
-    getAllGames = async (page = this.defaultPage) => {
-        const response = await this.getData(`${this.apiUrl}/games?page_size=${this.pageSize}&page=${page}&key=${this.apiKey}`);
+    const getAllGames = async (page = defaultPage) => {
+        const response = await request(`${apiUrl}/games?page_size=${pageSize}&page=${page}&key=${apiKey}`);
         
-        return response.results.map((game) => this._transformGameData(game));
-    }
+        return response.results.map((game) => _transformGameData(game));
+    };
     
-    getGame = async (id) => {
-        const response = await this.getData(`${this.apiUrl}/games/${id}?key=${this.apiKey}`);
+    const getGame = async (id) => {
+        const response = await request(`${apiUrl}/games/${id}?key=${apiKey}`);
         
-        return this._transformGameData(response);
-    }
+        return _transformGameData(response);
+    };
     
-    _transformGameData = (game) => {
+    const _transformGameData = (game) => {
         return {
             id: game.id,
             name: game.name,
@@ -36,7 +31,9 @@ class VGService {
             wiki: game.website,
             platforms: game.platforms,
         };
-    }
+    };
+    
+    return { error, loading, clearError, getAllGames, getGame };
 }
 
 
