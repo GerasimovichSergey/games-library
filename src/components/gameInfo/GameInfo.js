@@ -9,10 +9,8 @@ import './gameInfo.scss';
 
 const GameInfo = (props) => {
     const [game, setGame] = useState(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(false);
     
-    const vgService = new VGService();
+    const { loading, error, getGame, clearError } = VGService();
     
     useEffect(() => {
         updateGame();
@@ -25,26 +23,19 @@ const GameInfo = (props) => {
             return;
         }
         
-        setLoading(true);
+        clearError();
         
         try {
-            const response = await vgService.getGame(gameId);
+            const response = await getGame(gameId);
             
             onGameLoaded(response);
         } catch (error) {
             console.log(error);
-            onError();
         }
     }
     
     const onGameLoaded = (game) => {
         setGame(game);
-        setLoading(false);
-    }
-    
-    const onError = () => {
-        setLoading(false);
-        setError(true);
     }
     
     const renderGameInfo = () => {

@@ -1,37 +1,27 @@
-import { useState } from 'react';
+import { BrowserRouter, Route, Switch } from 'react-router-dom';
 import AppHeader from '../appHeader/AppHeader';
-import RandomGame from '../randomGame/RandomGame';
-import GamesList from '../gamesList/GamesList';
-import GameInfo from '../gameInfo/GameInfo';
-import decoration from '../../resources/img/vision.png';
-import ErrorBoundary from '../errorBoundary/ErrorBoundary';
+import { MainPage, ComicsPage } from '../pages'
 
 
 const App = () => {
-    const [selectedGame, setSelectedGame] = useState(null);
     
-    const onGameSelected = (id) => {
-        setSelectedGame(id);
-    };
     
     return (
-        <div className="app">
-            <AppHeader />
-            <main>
-                <ErrorBoundary>
-                    <RandomGame />
-                </ErrorBoundary>
-                <div className="game__content">
-                    <ErrorBoundary>
-                        <GamesList onGameSelected={onGameSelected} gameId={selectedGame} />
-                    </ErrorBoundary>
-                    {/*<ErrorBoundary>*/}
-                    {/*    <GameInfo gameId={selectedGame} />*/}
-                    {/*</ErrorBoundary>*/}
-                </div>
-                <img className="bg-decoration" src={decoration} alt="vision" />
-            </main>
-        </div>
+        <BrowserRouter>
+            <div className="app">
+                <AppHeader />
+                <main>
+                    <Switch>
+                        <Route exact path="/">
+                            <MainPage />
+                        </Route>
+                        <Route exact path="/comics">
+                            <ComicsPage />
+                        </Route>
+                    </Switch>
+                </main>
+            </div>
+        </BrowserRouter>
     );
 }
 

@@ -57,7 +57,7 @@ const GamesList = (props) => {
         );
     };
     
-    const renderContent = (games, loading, error) => {
+    const renderContent = (games, error) => {
         if (initialLoading) return <Spinner />
         if (error) return <ErrorMessage />
         
